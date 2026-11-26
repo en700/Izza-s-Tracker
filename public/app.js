@@ -170,11 +170,11 @@ function buildLevelSchedule(n, L, skip = new Set()) {
 }
 
 let levelSig = '', ovSig = '', LEVEL_SCHED = null;
-// "Fuck Doug Ford mode" (Settings): the timetables issued for Oct 26 – Nov 7, Nov 9 – 21, Nov 23 – 27 and Nov 30 – Dec 4, 2026 replace
+// "Fuck Doug Ford mode" (Settings): the timetables issued for Oct 26 – Dec 18, 2026 (weeks 4 – 11) replace
 // the official Level 1 timetable for those dates everywhere on the site. [date, start, end, course, instructor, extra]
-const FDF = { from: '2026-10-26', to: '2026-12-04' };
+const FDF = { from: '2026-10-26', to: '2026-12-19' };
 // Rad lab rotations are in person, one group per 3-hour slot.
-const RAD = (g) => ({ type: 'lab', mode: 'in-person', group: { type: 'rad', values: [g] } });
+const RAD = (g, who = true) => ({ type: 'lab', mode: 'in-person', group: { type: 'rad', values: [g] }, ...(who ? {} : { instructors: [] }) });
 const FDF_SESSIONS = [
   ['2026-10-26', '08:00', '10:00', 'DH105', 'Mr. Metersky'], ['2026-10-26', '10:00', '11:30', 'DH106', 'Mr. Metersky'],
   ['2026-10-27', '08:00', '10:00', 'DH105', 'Mr. Metersky'], ['2026-10-27', '10:00', '11:30', 'DH106', 'Mr. Metersky'], ['2026-10-27', '12:00', '14:00', 'DH110', 'Ms. Steinberg'],
@@ -215,8 +215,27 @@ const FDF_SESSIONS = [
   ['2026-12-03', '15:30', '17:30', 'DH105', 'Mr. Metersky'], ['2026-12-03', '17:30', '19:30', 'DH105', 'Mr. Metersky'],
   ['2026-12-04', '08:00', '10:00', 'DH108', 'Ms. Moreno'], ['2026-12-04', '10:00', '12:00', 'DH105', 'Mr. Metersky'],
   ['2026-12-04', '12:30', '14:30', 'DH110', 'Ms. Steinberg'], ['2026-12-04', '14:30', '17:30', 'DH104', 'Ms. Moreno'],
+  // Dec 7 – 11 (week 10). The rad lab boxes name no instructor this week; Monday's 2:30 lab says "Group 1",
+  // which by the A-group rotation (A2, A3, then A1) is A1.
+  ['2026-12-07', '08:00', '11:00', 'DH113', '', RAD('A2', false)], ['2026-12-07', '11:00', '14:00', 'DH113', '', RAD('A3', false)], ['2026-12-07', '14:30', '17:30', 'DH113', '', RAD('A1', false)],
+  ['2026-12-08', '08:00', '11:00', 'DH103', 'Ms. Ramesha'], ['2026-12-08', '11:00', '13:00', 'DH110', 'Ms. Steinberg', { detail: 'ODHA' }],
+  ['2026-12-08', '14:00', '16:00', 'DH105', 'Mr. Metersky'], ['2026-12-08', '16:00', '18:00', 'DH105', 'Mr. Metersky'],
+  ['2026-12-09', '08:00', '11:00', 'DH113', '', RAD('B4', false)], ['2026-12-09', '11:00', '14:00', 'DH113', '', RAD('B3', false)], ['2026-12-09', '16:00', '19:00', 'DH102', 'Ms. Steinberg'],
+  ['2026-12-10', '08:00', '11:00', 'DH113', '', RAD('B2', false)], ['2026-12-10', '11:00', '14:00', 'DH113', '', RAD('B1', false)],
+  ['2026-12-10', '15:30', '17:30', 'DH105', 'Mr. Metersky'], ['2026-12-10', '17:30', '19:30', 'DH105', 'Mr. Metersky'],
+  ['2026-12-11', '08:00', '10:00', 'DH110', 'Ms. Steinberg'], ['2026-12-11', '10:00', '12:00', 'DH108', 'Ms. Moreno'],
+  ['2026-12-11', '13:00', '15:00', 'DH105', 'Mr. Metersky'], ['2026-12-11', '15:00', '18:00', 'DH104', 'Ms. Moreno'],
+  // Dec 14 – 18 (week 11)
+  ['2026-12-14', '08:00', '11:00', 'DH113', '', RAD('A1', false)], ['2026-12-14', '11:00', '14:00', 'DH113', '', RAD('A2', false)], ['2026-12-14', '14:30', '17:30', 'DH113', '', RAD('A3', false)],
+  ['2026-12-15', '08:00', '11:00', 'DH104', 'Ms. Moreno'], ['2026-12-15', '11:00', '12:00', 'DH110', 'Ms. Steinberg'],
+  ['2026-12-15', '13:00', '15:00', 'DH108', 'Ms. Moreno'], ['2026-12-15', '15:00', '17:00', 'DH105', 'Mr. Metersky'],
+  ['2026-12-16', '08:00', '11:00', 'DH113', '', RAD('B3', false)], ['2026-12-16', '11:00', '14:00', 'DH113', '', RAD('B4', false)], ['2026-12-16', '15:30', '18:30', 'DH102', 'Ms. Steinberg'],
+  ['2026-12-17', '08:00', '11:00', 'DH113', '', RAD('B1', false)], ['2026-12-17', '11:00', '14:00', 'DH113', '', RAD('B2', false)],
+  ['2026-12-17', '15:30', '17:30', 'DH105', 'Mr. Metersky'], ['2026-12-17', '17:30', '19:30', 'DH105', 'Mr. Metersky'],
+  ['2026-12-18', '08:00', '10:00', 'DH110', 'Ms. Steinberg', { kind: 'exam', mode: 'in-person', detail: 'FINAL EXAM · Classroom A & Lab' }],
+  ['2026-12-18', '12:30', '14:30', 'DH105', 'Mr. Metersky'], ['2026-12-18', '14:30', '16:30', 'DH108', 'Ms. Moreno'],
 ].map(([date, start, end, code, who, extra]) => ({ id: `fdf_${date}_${code}_${start.replace(':', '')}`, src: 's', date, start, end, code, course: BASE_COURSE_NAMES[code], title: BASE_COURSE_NAMES[code],
-  instructors: [who], mode: 'online', type: 'lecture', kind: 'class', fdf: true, ...(extra || {}) }));
+  instructors: who ? [who] : [], mode: 'online', type: 'lecture', kind: 'class', fdf: true, ...(extra || {}) }));
 const fdfOn = () => !!data.settings.fdf && currentLevel() === 1;
 // Your edits to timetable classes live in sessionMeta[id].ov and are laid over the official timetable.
 const overrideSig = () => (fdfOn() ? 'fdf;' : '') + Object.entries(data.sessionMeta).filter(([, m]) => m.ovAt).map(([k, m]) => k + m.ovAt).join(',');
@@ -749,7 +768,7 @@ function renderHeader() {
   btn.title = prog.remaining.length ? `Locked: finish your Level ${level} courses to unlock (${prog.remaining.length} left)` : `Go to Level ${level + 1}!`;
   document.documentElement.classList.toggle('fdf', fdfOn());
   $('#fdf-chip')?.remove();
-  if (fdfOn() && D.today() <= FDF.to) $('#levels').insertAdjacentHTML('afterend', `<button type="button" class="fdf-chip" id="fdf-chip" data-action="settings" title="Oct 26 – Dec 4 timetable is on — tap to change in Settings">✊ FDF mode</button>`);
+  if (fdfOn() && D.today() <= FDF.to) $('#levels').insertAdjacentHTML('afterend', `<button type="button" class="fdf-chip" id="fdf-chip" data-action="settings" title="Oct 26 – Dec 18 timetable is on — tap to change in Settings">✊ FDF mode</button>`);
   $('#term-sub').textContent = `Level ${level} of ${levels} · ${fmtDate(t.start, { year: true }).replace(/^\w+, /, '')} – ${fmtDate(t.end, { year: true }).replace(/^\w+, /, '')}`;
   const start = D.sow(D.parse(t.start)), end = D.parse(t.end);
   const totalWeeks = Math.ceil((D.add(end, 1) - start) / (7 * 864e5));
@@ -2911,7 +2930,7 @@ function openSettings() {
       <div class="section-title" style="margin:6px 0 0">Entry types</div>
       <div class="type-preview">${typesList().map((t) => `<span class="qc-cat" style="--c:${esc(t.color)}">${t.icon} ${esc(t.name)}</span>`).join('')}<button type="button" class="btn sm" id="st-types">✎ Manage types</button></div>
       <label class="check small"><input type="checkbox" id="st-fun" ${st.fun !== false ? 'checked' : ''}> Hearts & stars burst out of some clicks ♥★</label>
-      <label class="switch-row fdf-set"><input type="checkbox" id="st-fdf" ${st.fdf ? 'checked' : ''}><span class="sw-track"></span><span><b>✊ Fuck Doug Ford mode</b><span class="muted small">Swaps in the timetables issued for Oct 26 – Dec 4 (no pre-clinic; rad lab returns Nov 23; DH 106 final exam Nov 18 in Classroom A & Lab). Every view, deadline list and printout follows it. Turn it off to go back to the official timetable — notes and ticks on both versions are kept.</span></span></label>
+      <label class="switch-row fdf-set"><input type="checkbox" id="st-fdf" ${st.fdf ? 'checked' : ''}><span class="sw-track"></span><span><b>✊ Fuck Doug Ford mode</b><span class="muted small">Swaps in the timetables issued for Oct 26 – Dec 18 (no pre-clinic; rad lab from Nov 23; finals: DH 106 Nov 18 and DH 110 Dec 18, in Classroom A & Lab). Every view, deadline list and printout follows it. Turn it off to go back to the official timetable — notes and ticks on both versions are kept.</span></span></label>
       ${(() => { const n = Object.values(data.sessionMeta).filter((m) => m.ov?.hidden).length; return n ? `<div class="hol-set"><span class="small">🗑 ${n} class${n === 1 ? '' : 'es'} removed from the schedule</span><button type="button" class="btn sm" id="st-unhide">Restore all</button></div>` : ''; })()}
       <div class="hol-set"><label class="check small"><input type="checkbox" id="st-hol" ${st.holidays !== false ? 'checked' : ''}> Seasonal & holiday themes — the site dresses up by itself:
         ${HOLIDAYS.map((h) => `${h.icon} ${h.name} (${fmtDate('2026-' + h.from).replace(/^\w+, /, '')} – ${fmtDate('2026-' + h.to).replace(/^\w+, /, '')})`).join(', ')}</label></div>
@@ -2958,7 +2977,7 @@ function openSettings() {
   });
   $('#st-fdf').onchange = (e) => {
     data.settings.fdf = e.target.checked; data.settingsUpdatedAt = Date.now(); commit();
-    toast(e.target.checked ? '✊ Fuck Doug Ford mode on — Oct 26 – Dec 4 timetable' : 'Back to the official timetable');
+    toast(e.target.checked ? '✊ Fuck Doug Ford mode on — Oct 26 – Dec 18 timetable' : 'Back to the official timetable');
   };
   $('#st-hol').onchange = (e) => { data.settings.holidays = e.target.checked; data.settingsUpdatedAt = Date.now(); commit(); };
   $('#st-fun').onchange = (e) => { data.settings.fun = e.target.checked; data.settingsUpdatedAt = Date.now(); commit({ rerender: false }); if (e.target.checked) burst(innerWidth / 2, innerHeight / 2); };
