@@ -126,6 +126,18 @@ A password-protected timetable and school-year tracker for the dental hygiene pr
   - **Fall** (Sep 22 – Dec 20, apart from Halloween): rust, amber and cranberry on warm parchment, a few leaves drifting down.
   - **Birthday** (Jan 5 – 9, takes over from winter): party pink and purple, a party hat, balloons floating up, a "Happy birthday,
     Pookie!" banner and a burst of confetti the first time the site opens each day.
+- **Event themes** take over from the season for their days only, then the season comes back. Each has its own colours (light and
+  dark), logo, title emoji, click bursts and decorations:
+  - 🎆 *New Year* (Dec 31 – Jan 1, confetti once a day) · 🧧 *Lunar New Year* (eve to day 3, swaying lanterns; dates built in to 2032)
+  - 💘 *Valentine's* (Feb 10 – 14) · ☘️ *St. Patrick's* (Mar 15 – 17) · 🐣 *Easter* (Good Friday – Easter Monday, worked out each year)
+  - 🦷 *Dental Hygiene Week* (assumed to be the first full Sunday–Saturday week of April) · 🍁 *Canada Day* (Jun 30 – Jul 1)
+  - 🦃 *Thanksgiving* (the Saturday – the 2nd Monday of October) · 🌺 *Remembrance Day* (Nov 11, calm: no bursts, a quiet banner)
+  - 📚 *Exam focus*: on any day you have an exam in the timetable, and the 5 – 2 days before the term ends, the site goes calm
+    and plain (no decorations or bursts) with a "You've got this" banner. This beats every other theme.
+  - 🎓 *Term done* (the last 2 days of term): a celebration banner and confetti.
+  - Order when two overlap: exam focus → birthday → term done → the holidays above → Halloween → the season.
+  - Add `?skin=<name>` to the address to preview any of them (`newyear`, `lunar`, `valentine`, `stpat`, `easter`, `ndhw`, `canada`,
+    `thanks`, `remembrance`, `focus`, `endterm`, `winter`, `spring`, `summer`, `fall`, `birthday`, `halloween`); `?skin=` goes back to normal.
 - **Holiday themes.** The site dresses up by itself for a few days a year, using your device's date. 🎃 *Halloween* (Oct 25 – Nov 1):
   pumpkin-orange and purple colours (a dark version in dark mode), a witch hat on the logo, bats, a cobweb and spider, a jack-o'-lantern
   "New calendar entry" button, 🎃👻🦇🍬 click bursts and a pumpkin on Oct 31. Turn it off in Settings; add `?skin=halloween` to the

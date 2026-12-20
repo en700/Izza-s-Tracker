@@ -701,17 +701,61 @@ const narrowMQ = matchMedia('(max-width: 760px)');
 
 // Holiday skins switch on by themselves for a few days a year (MM-DD, inclusive) and can be turned off
 // in Settings. "?skin=halloween" in the address shows one any day ("?skin=" turns that off again).
-// The first match wins, so the short ones (birthday, Halloween) are listed before the seasons they fall in.
-// A range whose start is later than its end (winter) wraps over New Year. `marks` puts an icon on special days.
+// The first match wins, so short events are listed before the seasons they temporarily replace.
+// Fixed dates are MM-DD (`from` later than `to` wraps over New Year); moving dates use `range(year)` → [ISO from, ISO to].
+// `marks` puts an icon on special days; `ev` themes share the generic event styling (palette set in CSS).
+const isoOf = (y, m, d) => D.iso(new Date(y, m - 1, d));
+function easterSunday(y) { // Anonymous Gregorian algorithm
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, month - 1, day);
+}
+const LUNAR_NEW_YEAR = { 2026: '02-17', 2027: '02-06', 2028: '01-26', 2029: '02-13', 2030: '02-03', 2031: '01-23', 2032: '02-11' };
+// Exam focus: the exam week at the end of the term (the four days before its last two), plus any day with a timetable exam.
+function examFocusOn(iso) {
+  try {
+    if (!SCHED?.term) return false;
+    const end = D.parse(SCHED.term.end);
+    if (iso >= D.iso(D.add(end, -5)) && iso <= D.iso(D.add(end, -2))) return true;
+    return (byDate.get(iso) || []).some((s) => s.kind === 'exam' && !s.cancelled && relevance(s) !== 'other');
+  } catch { return false; }
+}
 const HOLIDAYS = [
+  { id: 'focus', name: 'Exam focus', icon: '📚', ev: true, when: 'exam week and exam days', test: (iso) => examFocusOn(iso), calm: true },
   { id: 'birthday', name: 'Birthday', icon: '🎂', from: '01-05', to: '01-09' },
+  { id: 'endterm', name: 'End of term', icon: '🎓', ev: true, when: 'last 2 days of the term',
+    test: (iso) => { try { const e = SCHED.term.end; return iso >= D.iso(D.add(D.parse(e), -1)) && iso <= e; } catch { return false; } } },
+  { id: 'newyear', name: "New Year's", icon: '🎆', ev: true, from: '12-31', to: '01-01' },
+  { id: 'lunar', name: 'Lunar New Year', icon: '🧧', ev: true, when: 'the day before to 3 days after',
+    range: (y) => { const md = LUNAR_NEW_YEAR[y]; if (!md) return null; const d = D.parse(`${y}-${md}`); return [D.iso(D.add(d, -1)), D.iso(D.add(d, 3))]; } },
+  { id: 'valentine', name: "Valentine's", icon: '💝', ev: true, from: '02-10', to: '02-14' },
+  { id: 'stpat', name: "St. Patrick's", icon: '☘️', ev: true, from: '03-15', to: '03-17' },
+  { id: 'easter', name: 'Easter', icon: '🐣', ev: true, when: 'Good Friday to Easter Monday',
+    range: (y) => { const e = easterSunday(y); return [D.iso(D.add(e, -2)), D.iso(D.add(e, 1))]; } },
+  // National Dental Hygienists Week (CDHA) runs in April; here: the first full Sunday–Saturday week of April.
+  { id: 'ndhw', name: 'Dental Hygienists Week', icon: '🦷', ev: true, when: 'first full week of April',
+    range: (y) => { const a1 = new Date(y, 3, 1); const sun = D.add(a1, (7 - a1.getDay()) % 7); return [D.iso(sun), D.iso(D.add(sun, 6))]; } },
+  { id: 'canada', name: 'Canada Day', icon: '🇨🇦', ev: true, from: '06-30', to: '07-01' },
+  // Thanksgiving (Canada): the long weekend ending on the second Monday of October.
+  { id: 'thanks', name: 'Thanksgiving', icon: '🦃', ev: true, when: 'Thanksgiving long weekend',
+    range: (y) => { const o1 = new Date(y, 9, 1); const mon = D.add(o1, ((8 - o1.getDay()) % 7) + 7); return [D.iso(D.add(mon, -2)), D.iso(mon)]; } },
+  { id: 'remembrance', name: 'Remembrance Day', icon: '🌺', ev: true, from: '11-11', to: '11-11', calm: true },
   { id: 'halloween', name: 'Halloween', icon: '🎃', from: '10-25', to: '11-01', day: '10-31' },
   { id: 'winter', name: 'Winter', icon: '❄️', from: '12-21', to: '03-19', marks: { '12-24': '🎄', '12-25': '🎄', '12-31': '🎆', '01-01': '🎆', '02-14': '💝' } },
   { id: 'spring', name: 'Spring', icon: '🌷', from: '03-20', to: '06-20' },
   { id: 'summer', name: 'Summer', icon: '☀️', from: '06-21', to: '09-21', marks: { '07-01': '🍁' } },
   { id: 'fall', name: 'Fall', icon: '🍁', from: '09-22', to: '12-20' },
 ];
-const inRange = (md, h) => (h.from <= h.to ? md >= h.from && md <= h.to : md >= h.from || md <= h.to);
+function holidayOn(h, iso) {
+  if (h.test) return h.test(iso);
+  if (h.range) { const r = h.range(+iso.slice(0, 4)); return !!r && iso >= r[0] && iso <= r[1]; }
+  const md = iso.slice(5);
+  return h.from <= h.to ? md >= h.from && md <= h.to : md >= h.from || md <= h.to;
+}
+// "Feb 10 – 14" for fixed dates, the rule for moving ones.
+const holidayWhen = (h) => h.when || (h.from === h.to ? fmtDate('2026-' + h.from).replace(/^\w+, /, '')
+  : `${fmtDate('2026-' + h.from).replace(/^\w+, /, '')} – ${fmtDate('2026-' + h.to).replace(/^\w+, /, '')}`);
 function holidayPreview() {
   try {
     const q = new URLSearchParams(location.search).get('skin');
@@ -723,8 +767,8 @@ function activeHoliday() {
   const forced = holidayPreview();
   if (forced) return HOLIDAYS.find((h) => h.id === forced) || null;
   if (data.settings.holidays === false) return null;
-  const now = new Date(), md = `${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  return HOLIDAYS.find((h) => inRange(md, h)) || null;
+  const today = D.today();
+  return HOLIDAYS.find((h) => holidayOn(h, today)) || null;
 }
 // A little icon on the holiday itself in the week and month views.
 const holidayMark = (iso) => {
@@ -744,9 +788,11 @@ function applyHoliday() {
   const h = activeHoliday(), r = document.documentElement;
   if ((r.dataset.holiday || '') === (h?.id || '')) return;
   if (h) r.dataset.holiday = h.id; else delete r.dataset.holiday;
+  if (h?.ev) r.dataset.ev = h.id; else delete r.dataset.ev;
   $('#holiday-deco')?.remove();
   $('#bday-banner')?.remove();
-  if (h?.id === 'birthday') $('.topbar')?.insertAdjacentHTML('afterend', '<div id="bday-banner" class="bday-banner" role="status">🎉 Happy birthday, Pookie! 🎂 <span>Have the best day — everything else can wait.</span></div>');
+  const banner = h && HOLIDAY_BANNERS[h.id];
+  if (banner) $('.topbar')?.insertAdjacentHTML('afterend', `<div id="bday-banner" class="bday-banner ${h.id}" role="status">${typeof banner === 'function' ? banner() : banner}</div>`);
   const fab = $('.fab .smiley');
   if (fab) { fabSmiley ||= fab.outerHTML; fab.outerHTML = h?.id === 'halloween' ? PUMPKIN.replace('class="smiley pumpkin"', 'class="smiley pumpkin fab-smile"') : fabSmiley; }
   if (!h) return;
@@ -761,9 +807,12 @@ function applyHoliday() {
   if (h.id === 'spring') deco.innerHTML = drift('leaf petal', [['🌸', 7, 24, 0], ['🌸', 21, 29, -10], ['💮', 36, 26, -18], ['🌸', 55, 31, -5], ['🌸', 70, 27, -15], ['💮', 88, 30, -22]]);
   if (h.id === 'summer') deco.innerHTML = `<div class="sun">${SUN}</div>`;
   // Birthday: balloons floating up, a banner, and a burst of confetti once a day.
-  if (h.id === 'birthday') {
-    deco.innerHTML = drift('balloon', [['🎈', 5, 26, 0], ['🎈', 22, 31, -12], ['🎈', 47, 28, -6], ['🎈', 71, 33, -19], ['🎈', 90, 29, -9]]);
-    const t = new Date(), today = D.iso(t);
+  if (h.id === 'birthday') deco.innerHTML = drift('balloon', [['🎈', 5, 26, 0], ['🎈', 22, 31, -12], ['🎈', 47, 28, -6], ['🎈', 71, 33, -19], ['🎈', 90, 29, -9]]);
+  const ed = EVENT_DECO[h.id];
+  if (ed) deco.innerHTML = ed.html ?? drift(ed.cls || 'leaf', ed.list);
+  // Confetti the first time the site opens each day of a celebration.
+  if (['birthday', 'endterm', 'newyear'].includes(h.id)) {
+    const today = D.today();
     let seen = '';
     try { seen = localStorage.getItem('l1s:bday-burst') || ''; } catch {}
     if (seen !== today) { setTimeout(() => celebrate(), 700); try { localStorage.setItem('l1s:bday-burst', today); } catch {} }
@@ -771,6 +820,25 @@ function applyHoliday() {
   document.body.appendChild(deco);
 }
 let fabSmiley = '';
+// Banners under the header for a few themes.
+const HOLIDAY_BANNERS = {
+  birthday: '🎉 Happy birthday, Pookie! 🎂 <span>Have the best day — everything else can wait.</span>',
+  focus: () => `📚 Exam focus <span>${(byDate.get(D.today()) || []).some((s) => s.kind === 'exam' && !s.cancelled) ? 'Exam today — you\'ve got this. Deep breath, one question at a time.' : 'Exam week — calm colours and no distractions. You\'ve got this.'}</span>`,
+  endterm: () => `🎓 Level ${SCHED?.term?.level || 1} is done! <span>Huge congrats, Pookie — LEVEL UP! is waiting when you're ready.</span>`,
+  remembrance: '🌺 Remembrance Day <span>Lest we forget. A moment of silence at 11:00.</span>',
+};
+// Falling or floating decorations for the event themes: [glyph, lane %, seconds, delay].
+const EVENT_DECO = {
+  newyear: { list: [['✨', 6, 18, 0], ['🎆', 20, 24, -7], ['✨', 36, 20, -14], ['🎇', 52, 26, -3], ['✨', 68, 19, -11], ['🎆', 84, 25, -17], ['✨', 95, 22, -5]] },
+  lunar: { html: [10, 30, 70, 90].map((x, i) => `<span class="lantern" style="left:${x}%;animation-delay:${-i * 0.7}s">🏮</span>`).join('') },
+  valentine: { list: [['💗', 5, 22, 0], ['💕', 19, 27, -9], ['💖', 34, 24, -16], ['💗', 50, 29, -4], ['💕', 66, 23, -12], ['💖', 81, 28, -20], ['💗', 94, 25, -7]] },
+  stpat: { list: [['☘️', 6, 23, 0], ['🍀', 22, 28, -10], ['☘️', 40, 25, -17], ['☘️', 58, 30, -5], ['🍀', 75, 24, -13], ['☘️', 91, 27, -21]] },
+  easter: { list: [['🐣', 7, 26, 0], ['🌷', 23, 30, -11], ['🥚', 41, 27, -18], ['🌸', 59, 31, -6], ['🐣', 76, 25, -14], ['🌷', 92, 29, -22]] },
+  ndhw: { list: [['✨', 6, 21, 0], ['🦷', 20, 27, -8], ['🪥', 36, 25, -15], ['✨', 52, 22, -4], ['🦷', 68, 28, -12], ['✨', 84, 24, -19], ['🪥', 95, 26, -6]] },
+  canada: { list: [['🍁', 5, 21, 0], ['🍁', 18, 26, -9], ['🍁', 32, 23, -15], ['🍁', 47, 28, -4], ['🍁', 63, 24, -12], ['🍁', 78, 27, -19], ['🍁', 93, 22, -6]] },
+  thanks: { list: [['🍂', 6, 24, 0], ['🍁', 22, 29, -10], ['🌽', 40, 26, -17], ['🍂', 58, 31, -5], ['🍁', 75, 25, -13], ['🍂', 91, 28, -21]] },
+  endterm: { html: '' }, focus: { html: '' }, remembrance: { html: '' },
+};
 function applyTheme() {
   const r = document.documentElement;
   if (data.settings.theme === 'auto') delete r.dataset.theme; else r.dataset.theme = data.settings.theme;
@@ -2961,7 +3029,7 @@ function openSettings() {
       <label class="switch-row fdf-set"><input type="checkbox" id="st-fdf" ${st.fdf ? 'checked' : ''}><span class="sw-track"></span><span><b>✊ Fuck Doug Ford mode</b><span class="muted small">Swaps in the timetables issued for Oct 26 – Dec 18 (no pre-clinic; rad lab from Nov 23; finals: DH 106 Nov 18 and DH 110 Dec 18, in Classroom A & Lab). Every view, deadline list and printout follows it. Turn it off to go back to the official timetable — notes and ticks on both versions are kept.</span></span></label>
       ${(() => { const n = Object.values(data.sessionMeta).filter((m) => m.ov?.hidden).length; return n ? `<div class="hol-set"><span class="small">🗑 ${n} class${n === 1 ? '' : 'es'} removed from the schedule</span><button type="button" class="btn sm" id="st-unhide">Restore all</button></div>` : ''; })()}
       <div class="hol-set"><label class="check small"><input type="checkbox" id="st-hol" ${st.holidays !== false ? 'checked' : ''}> Seasonal & holiday themes — the site dresses up by itself:
-        ${HOLIDAYS.map((h) => `${h.icon} ${h.name} (${fmtDate('2026-' + h.from).replace(/^\w+, /, '')} – ${fmtDate('2026-' + h.to).replace(/^\w+, /, '')})`).join(', ')}</label></div>
+        ${HOLIDAYS.map((h) => `${h.icon} ${h.name} (${holidayWhen(h)})`).join(', ')}. Events take over from the season for their days.</label></div>
       <div class="section-title" style="margin:6px 0 0">Levels</div>
       <div class="card level-list">${[...Array(MAX_LEVEL)].map((_, i) => {
         const n = i + 1, ok = levelAvailable(n), L = n === 1 ? BASE_L1.term : data.levels[n];
@@ -3901,7 +3969,9 @@ function openLevelWizard(n, { step = 0 } = {}) {
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 function burst(x, y, { count = 9, spread = 70, size = 18 } = {}) {
   if (reducedMotion.matches) return;
-  const hol = activeHoliday()?.id;
+  const holT = activeHoliday();
+  if (holT?.calm) return; // exam focus and Remembrance Day: no bursts
+  const hol = holT?.id;
   const glyphs = hol === 'halloween'
     ? [['🎃', ''], ['👻', ''], ['🦇', ''], ['🍬', ''], ['★', '#ff922b'], ['✦', '#9775fa']]
     : hol === 'fall' ? [['🍁', ''], ['🍂', ''], ['🍃', ''], ['★', '#f59f00'], ['♥', '#c2410c'], ['✦', '#e8590c']]
@@ -3909,6 +3979,15 @@ function burst(x, y, { count = 9, spread = 70, size = 18 } = {}) {
     : hol === 'spring' ? [['🌸', ''], ['🌷', ''], ['🦋', ''], ['🌱', ''], ['♥', '#f06595'], ['✦', '#94d82d']]
     : hol === 'summer' ? [['☀️', ''], ['🌊', ''], ['🍉', ''], ['🍦', ''], ['★', '#fab005'], ['♥', '#ff8787']]
     : hol === 'birthday' ? [['🎉', ''], ['🎈', ''], ['🎂', ''], ['🎁', ''], ['✨', ''], ['♥', '#e64980']]
+    : hol === 'endterm' ? [['🎓', ''], ['🎉', ''], ['⭐', ''], ['✨', ''], ['🏆', '']]
+    : hol === 'newyear' ? [['🎆', ''], ['🎇', ''], ['✨', ''], ['🥂', ''], ['★', '#fcc419']]
+    : hol === 'lunar' ? [['🧧', ''], ['🏮', ''], ['✨', ''], ['🐉', ''], ['★', '#fcc419']]
+    : hol === 'valentine' ? [['💖', ''], ['💕', ''], ['💘', ''], ['♥', '#e64980'], ['♥', '#ff8787']]
+    : hol === 'stpat' ? [['☘️', ''], ['🍀', ''], ['🌈', ''], ['✨', ''], ['★', '#fab005']]
+    : hol === 'easter' ? [['🐣', ''], ['🥚', ''], ['🐰', ''], ['🌷', ''], ['✨', '']]
+    : hol === 'ndhw' ? [['🦷', ''], ['✨', ''], ['🪥', ''], ['💎', ''], ['★', '#3bc9db']]
+    : hol === 'canada' ? [['🍁', ''], ['🇨🇦', ''], ['❤️', ''], ['✨', '']]
+    : hol === 'thanks' ? [['🥧', ''], ['🍂', ''], ['🌽', ''], ['🦃', ''], ['🍁', '']]
     : [['♥', '#ff4d8d'], ['♥', '#ff8fb8'], ['❤', '#f03e3e'], ['★', '#fcc419'], ['✦', '#ffd43b'], ['★', '#ffa94d']];
   for (let i = 0; i < count; i++) {
     const [ch, color] = glyphs[Math.floor(Math.random() * glyphs.length)];
