@@ -1132,6 +1132,70 @@ textarea { tab-size: 2; }
 .cx-url input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
 .cx-live { gap: 8px; }
 
+/* ---------- Seasonal themes: winter, spring, summer, and the birthday week ---------- */
+:root[data-holiday="winter"] { --accent: #1c7ed6; --accent-ink: #ffffff; --bg: #f1f6fb; --card-2: #f7fafd; --line: #d9e4ef; --line-2: #e9f0f7; --t2: #c92a2a; --t3: #2b8a3e; }
+@media (prefers-color-scheme: dark) { :root[data-holiday="winter"]:not([data-theme="light"]) { --accent: #74c0fc; --accent-ink: #06121f; --bg: #0b1220; --card: #131c2e; --card-2: #101828; --line: #26344d; --line-2: #1b263a; --text: #eef1f6; --muted: #aab3c2; --faint: #75808f; --t2: #ff8787; --t3: #69db7c; } }
+:root[data-holiday="winter"][data-theme="dark"] { --accent: #74c0fc; --accent-ink: #06121f; --bg: #0b1220; --card: #131c2e; --card-2: #101828; --line: #26344d; --line-2: #1b263a; --text: #eef1f6; --muted: #aab3c2; --faint: #75808f; --t2: #ff8787; --t3: #69db7c; }
+:root[data-holiday="spring"] { --accent: #2b8a3e; --accent-ink: #ffffff; --bg: #f5faf3; --card-2: #f9fcf8; --line: #dbe9d6; --line-2: #ebf4e8; --t2: #e64980; --t3: #f59f00; }
+@media (prefers-color-scheme: dark) { :root[data-holiday="spring"]:not([data-theme="light"]) { --accent: #69db7c; --accent-ink: #06170b; --bg: #0e1510; --card: #152019; --card-2: #111a14; --line: #273a2c; --line-2: #1c2b20; --text: #eef1f6; --muted: #aab3c2; --faint: #75808f; --t2: #f783ac; --t3: #ffd43b; } }
+:root[data-holiday="spring"][data-theme="dark"] { --accent: #69db7c; --accent-ink: #06170b; --bg: #0e1510; --card: #152019; --card-2: #111a14; --line: #273a2c; --line-2: #1c2b20; --text: #eef1f6; --muted: #aab3c2; --faint: #75808f; --t2: #f783ac; --t3: #ffd43b; }
+:root[data-holiday="summer"] { --accent: #0c8599; --accent-ink: #ffffff; --bg: #fffaf0; --card-2: #fffcf5; --line: #f1e4c8; --line-2: #f8f0de; --t2: #ff6b6b; --t3: #fab005; }
+@media (prefers-color-scheme: dark) { :root[data-holiday="summer"]:not([data-theme="light"]) { --accent: #3bc9db; --accent-ink: #04181c; --bg: #10151a; --card: #172027; --card-2: #131a20; --line: #2a3843; --line-2: #1e2a33; --text: #eef1f6; --muted: #aab3c2; --faint: #75808f; --t2: #ff8787; --t3: #ffd43b; } }
+:root[data-holiday="summer"][data-theme="dark"] { --accent: #3bc9db; --accent-ink: #04181c; --bg: #10151a; --card: #172027; --card-2: #131a20; --line: #2a3843; --line-2: #1e2a33; --text: #eef1f6; --muted: #aab3c2; --faint: #75808f; --t2: #ff8787; --t3: #ffd43b; }
+:root[data-holiday="birthday"] { --accent: #c2255c; --accent-ink: #ffffff; --bg: #fff5fa; --card-2: #fff9fc; --line: #f3d9e6; --line-2: #f9eaf1; --t2: #7048e8; --t3: #f59f00; }
+@media (prefers-color-scheme: dark) { :root[data-holiday="birthday"]:not([data-theme="light"]) { --accent: #f783ac; --accent-ink: #20060f; --bg: #170c13; --card: #22121c; --card-2: #1c0f17; --line: #3e2433; --line-2: #2d1a25; --text: #eef1f6; --muted: #aab3c2; --faint: #75808f; --t2: #b197fc; --t3: #ffd43b; } }
+:root[data-holiday="birthday"][data-theme="dark"] { --accent: #f783ac; --accent-ink: #20060f; --bg: #170c13; --card: #22121c; --card-2: #1c0f17; --line: #3e2433; --line-2: #2d1a25; --text: #eef1f6; --muted: #aab3c2; --faint: #75808f; --t2: #b197fc; --t3: #ffd43b; }
+[data-holiday="winter"] body, [data-holiday="spring"] body, [data-holiday="summer"] body, [data-holiday="birthday"] body {
+  background-image: radial-gradient(1100px 280px at 15% -120px, color-mix(in srgb, var(--accent) 12%, transparent), transparent),
+    radial-gradient(900px 260px at 90% -140px, color-mix(in srgb, var(--t3) 13%, transparent), transparent); background-repeat: no-repeat; }
+[data-holiday="winter"] .tabs button[aria-selected="true"]::after, [data-holiday="spring"] .tabs button[aria-selected="true"]::after,
+[data-holiday="summer"] .tabs button[aria-selected="true"]::after, [data-holiday="birthday"] .tabs button[aria-selected="true"]::after { background: linear-gradient(90deg, var(--accent), var(--t2)); }
+[data-holiday="winter"] .logo rect { fill: #1864ab; } [data-holiday="winter"] .logo .spark { fill: #e7f5ff; }
+[data-holiday="spring"] .logo rect { fill: #2b8a3e; } [data-holiday="spring"] .logo .spark { fill: #fcc2d7; }
+[data-holiday="summer"] .logo rect { fill: #0c8599; } [data-holiday="summer"] .logo .spark { fill: #ffd43b; }
+[data-holiday="birthday"] .logo rect { fill: #c2255c; } [data-holiday="birthday"] .logo .spark { fill: #ffd43b; }
+[data-holiday="winter"] .brand h1::after { content: " ❄️"; font-size: .85em; }
+[data-holiday="spring"] .brand h1::after { content: " 🌷"; font-size: .85em; }
+[data-holiday="summer"] .brand h1::after { content: " ☀️"; font-size: .85em; }
+[data-holiday="birthday"] .brand h1::after { content: " 🎂"; font-size: .85em; }
+[data-holiday="winter"] .btn.primary, [data-holiday="winter"] .fab, [data-holiday="winter"] .new-entry:not(.compact) { background: linear-gradient(135deg, #339af0, #1c7ed6 55%, #1864ab); border-color: #1864ab; }
+[data-holiday="spring"] .btn.primary, [data-holiday="spring"] .fab, [data-holiday="spring"] .new-entry:not(.compact) { background: linear-gradient(135deg, #51cf66, #2b8a3e 60%, #237032); border-color: #237032; }
+[data-holiday="summer"] .btn.primary, [data-holiday="summer"] .fab, [data-holiday="summer"] .new-entry:not(.compact) { background: linear-gradient(135deg, #22b8cf, #0c8599 55%, #0b7285); border-color: #0b7285; }
+[data-holiday="birthday"] .btn.primary, [data-holiday="birthday"] .fab, [data-holiday="birthday"] .new-entry:not(.compact) { background: linear-gradient(135deg, #f06595, #c2255c 50%, #7048e8); border-color: #a61e4d; }
+/* Hats on the tooth: a Santa hat Dec 21 – Jan 4 is too narrow to target by date in CSS, so winter wears a bobble hat; birthday a party hat */
+[data-holiday="winter"] .brand, [data-holiday="birthday"] .brand { position: relative; }
+[data-holiday="winter"] .brand::before, [data-holiday="birthday"] .brand::before {
+  content: ""; position: absolute; left: -4px; top: -16px; width: 26px; height: 24px; z-index: 1; transform: rotate(-14deg); pointer-events: none; background: no-repeat center / contain; }
+[data-holiday="winter"] .brand::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 24'%3E%3Cpath d='M3 17c0-7 4-12 10-12s10 5 10 12z' fill='%23c92a2a'/%3E%3Crect x='1' y='16' width='24' height='5' rx='2.5' fill='%23fff' stroke='%23dee2e6'/%3E%3Ccircle cx='13' cy='4' r='3.4' fill='%23fff' stroke='%23dee2e6'/%3E%3C/svg%3E"); }
+[data-holiday="birthday"] .brand::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 24'%3E%3Cpath d='M13 3L5 21h16z' fill='%237048e8'/%3E%3Cpath d='M9.4 11l6.2 3.4M7.6 15.4l9.6 4.4M11 7l3.2 2' stroke='%23ffd43b' stroke-width='2'/%3E%3Ccircle cx='13' cy='3' r='2.6' fill='%23f06595'/%3E%3C/svg%3E"); }
+/* Falling snow and petals reuse the leaf drift; snow is drawn as glyphs in an icy colour */
+#holiday-deco .snow { color: #74c0fc; font-size: 18px; opacity: .6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #holiday-deco .snow { color: #e7f5ff; opacity: .5; } }
+:root[data-theme="dark"] #holiday-deco .snow { color: #e7f5ff; opacity: .5; }
+#holiday-deco .petal { font-size: 16px; opacity: .55; }
+#holiday-deco .balloon { position: absolute; bottom: -60px; font-size: 30px; opacity: .55; animation-name: balloon-rise; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+#holiday-deco .balloon.l1 { filter: hue-rotate(160deg); } #holiday-deco .balloon.l2 { filter: hue-rotate(260deg); } #holiday-deco .balloon.l3 { filter: hue-rotate(60deg); } #holiday-deco .balloon.l4 { filter: hue-rotate(200deg); }
+@keyframes balloon-rise {
+  0% { transform: translate(0, 0) rotate(-4deg); }
+  50% { transform: translate(24px, -55vh) rotate(5deg); }
+  100% { transform: translate(-10px, calc(-100vh - 120px)) rotate(-3deg); }
+}
+[data-holiday="summer"] #holiday-deco { z-index: -1; } /* the sun sits behind buttons and cards */
+#holiday-deco .sun { position: absolute; top: -34px; right: -34px; width: 130px; height: 130px; color: #fcc419; opacity: .55; }
+#holiday-deco .sun svg { width: 100%; height: 100%; }
+#holiday-deco .sun .rays { transform-origin: 50px 50px; animation: sun-turn 60s linear infinite; }
+@keyframes sun-turn { to { transform: rotate(360deg); } }
+.bday-banner { margin: 2px 0 10px; padding: 9px 14px; border-radius: 12px; font-weight: 800; font-size: 15px; text-align: center;
+               background: linear-gradient(90deg, color-mix(in srgb, #f06595 18%, var(--card)), color-mix(in srgb, #7048e8 16%, var(--card)), color-mix(in srgb, #fcc419 20%, var(--card)));
+               border: 1px solid var(--line); animation: view-in .4s var(--ease); }
+.bday-banner span { display: block; font-weight: 500; font-size: 12.5px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { #holiday-deco .balloon, #holiday-deco .sun .rays { animation: none; } #holiday-deco .balloon { display: none; } }
+@media (max-width: 760px) {
+  #holiday-deco .sun { width: 90px; height: 90px; top: -26px; right: auto; left: -26px; }
+  #holiday-deco .snow.l1, #holiday-deco .snow.l4, #holiday-deco .snow.l7, #holiday-deco .balloon.l1, #holiday-deco .balloon.l3 { display: none; }
+}
+@media print { .bday-banner { display: none !important; } }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1000px) {
   .cols-2 { grid-template-columns: 1fr; }

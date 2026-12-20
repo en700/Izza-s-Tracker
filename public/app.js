@@ -701,10 +701,17 @@ const narrowMQ = matchMedia('(max-width: 760px)');
 
 // Holiday skins switch on by themselves for a few days a year (MM-DD, inclusive) and can be turned off
 // in Settings. "?skin=halloween" in the address shows one any day ("?skin=" turns that off again).
+// The first match wins, so the short ones (birthday, Halloween) are listed before the seasons they fall in.
+// A range whose start is later than its end (winter) wraps over New Year. `marks` puts an icon on special days.
 const HOLIDAYS = [
-  { id: 'halloween', name: 'Halloween', icon: '🎃', from: '10-25', to: '11-01', day: '10-31' }, // listed first: wins inside fall
+  { id: 'birthday', name: 'Birthday', icon: '🎂', from: '01-05', to: '01-09' },
+  { id: 'halloween', name: 'Halloween', icon: '🎃', from: '10-25', to: '11-01', day: '10-31' },
+  { id: 'winter', name: 'Winter', icon: '❄️', from: '12-21', to: '03-19', marks: { '12-24': '🎄', '12-25': '🎄', '12-31': '🎆', '01-01': '🎆', '02-14': '💝' } },
+  { id: 'spring', name: 'Spring', icon: '🌷', from: '03-20', to: '06-20' },
+  { id: 'summer', name: 'Summer', icon: '☀️', from: '06-21', to: '09-21', marks: { '07-01': '🍁' } },
   { id: 'fall', name: 'Fall', icon: '🍁', from: '09-22', to: '12-20' },
 ];
+const inRange = (md, h) => (h.from <= h.to ? md >= h.from && md <= h.to : md >= h.from || md <= h.to);
 function holidayPreview() {
   try {
     const q = new URLSearchParams(location.search).get('skin');
@@ -717,10 +724,18 @@ function activeHoliday() {
   if (forced) return HOLIDAYS.find((h) => h.id === forced) || null;
   if (data.settings.holidays === false) return null;
   const now = new Date(), md = `${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  return HOLIDAYS.find((h) => md >= h.from && md <= h.to) || null;
+  return HOLIDAYS.find((h) => inRange(md, h)) || null;
 }
 // A little icon on the holiday itself in the week and month views.
-const holidayMark = (iso) => { const h = activeHoliday(); return h && iso.slice(5) === h.day ? `<span class="hol-mark" title="${h.name}">${h.icon}</span>` : ''; };
+const holidayMark = (iso) => {
+  const h = activeHoliday(), md = iso.slice(5);
+  const icon = h && (md === h.day ? h.icon : h.marks?.[md]);
+  return icon ? `<span class="hol-mark" title="${h.name}">${icon}</span>` : '';
+};
+// Drifting particles for a theme: [glyph, lane %, seconds per trip, delay]. `up` makes them rise (balloons).
+const drift = (cls, list) => list.map(([ch, x, dur, delay], i) => `<span class="${cls} l${i}" style="left:${x}%;animation-duration:${dur}s;animation-delay:${delay}s">${ch}</span>`).join('');
+const SUN = '<svg viewBox="0 0 100 100" aria-hidden="true"><g class="rays" stroke="currentColor" stroke-width="5" stroke-linecap="round">'
+  + [...Array(12)].map((_, i) => `<line x1="50" y1="6" x2="50" y2="18" transform="rotate(${i * 30} 50 50)"/>`).join('') + '</g><circle cx="50" cy="50" r="22" fill="currentColor"/></svg>';
 const BAT = '<svg viewBox="0 0 64 28" aria-hidden="true"><path d="M32 9c-1.6-3-3.2-4-4.4-4 .3 1.4.1 2.6-.6 3.4-3.6-4.4-9.6-7-16-6.4 3 1.6 4.8 3.8 5.2 6.2-4.6-1.4-10.2-.8-16.2 2.6 5.2.6 9 2.6 11.2 5.8 2.8-1.8 6.2-2 9 .2 1.4-2.6 4-3.8 6.4-3.4.6 2.6 2.6 4.6 5.4 5.4 2.8-.8 4.8-2.8 5.4-5.4 2.4-.4 5 .8 6.4 3.4 2.8-2.2 6.2-2 9-.2 2.2-3.2 6-5.2 11.2-5.8-6-3.4-11.6-4-16.2-2.6.4-2.4 2.2-4.6 5.2-6.2-6.4-.6-12.4 2-16 6.4-.7-.8-.9-2-.6-3.4-1.2 0-2.8 1-4.4 4z"/></svg>';
 const WEB = '<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1"><path d="M100 0L0 100M100 0L30 100M100 0L0 30M100 0L60 100M100 0L0 60"/><path d="M84 0q2 12 16 16M66 0q4 26 34 34M46 0q6 42 54 54M26 0q8 58 74 74M6 0q10 76 94 94"/></svg>';
 const PUMPKIN = '<svg class="smiley pumpkin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.2c-.4-1.6.2-3 1.6-3.6l.6 1.1c-.9.4-1.2 1.3-1 2.5z" fill="#2f9e44"/><ellipse cx="7.6" cy="13.4" rx="5" ry="7.6" fill="#e8590c"/><ellipse cx="16.4" cy="13.4" rx="5" ry="7.6" fill="#e8590c"/><ellipse cx="12" cy="13.4" rx="5.4" ry="8" fill="#fd7e14"/><path d="M7.6 6.2c-1.6 2-2.4 4.4-2.4 7.2s.8 5.2 2.4 7.2M16.4 6.2c1.6 2 2.4 4.4 2.4 7.2s-.8 5.2-2.4 7.2" fill="none" stroke="#c2410c" stroke-width=".6" opacity=".7"/><path d="M7.4 11.6l1.8-2.8 1.8 2.8zM13 11.6l1.8-2.8 1.8 2.8z" fill="#ffd43b"/><path d="M7 14.4c1.2 2.6 3 3.6 5 3.6s3.8-1 5-3.6l-1.4.8-.8-1-1 1.4-1-1.4-.8 1.4-1-1.4-.8 1-1.2-1.4-.6 1.2z" fill="#ffd43b"/></svg>';
@@ -730,6 +745,8 @@ function applyHoliday() {
   if ((r.dataset.holiday || '') === (h?.id || '')) return;
   if (h) r.dataset.holiday = h.id; else delete r.dataset.holiday;
   $('#holiday-deco')?.remove();
+  $('#bday-banner')?.remove();
+  if (h?.id === 'birthday') $('.topbar')?.insertAdjacentHTML('afterend', '<div id="bday-banner" class="bday-banner" role="status">🎉 Happy birthday, Pookie! 🎂 <span>Have the best day — everything else can wait.</span></div>');
   const fab = $('.fab .smiley');
   if (fab) { fabSmiley ||= fab.outerHTML; fab.outerHTML = h?.id === 'halloween' ? PUMPKIN.replace('class="smiley pumpkin"', 'class="smiley pumpkin fab-smile"') : fabSmiley; }
   if (!h) return;
@@ -738,8 +755,19 @@ function applyHoliday() {
   deco.setAttribute('aria-hidden', 'true');
   if (h.id === 'halloween') deco.innerHTML = `<div class="web">${WEB}</div><div class="spider"><i></i></div>${[1, 2, 3].map((i) => `<div class="bat b${i}">${BAT}</div>`).join('')}`;
   // Fall: a handful of leaves drifting down slowly, each with its own lane, size, speed and delay.
-  if (h.id === 'fall') deco.innerHTML = [['🍁', 6, 22, 0], ['🍂', 18, 27, -9], ['🍁', 33, 31, -19], ['🍂', 52, 25, -4], ['🍁', 68, 29, -14], ['🍂', 84, 24, -21], ['🍁', 94, 33, -27]]
-    .map(([ch, x, dur, delay], i) => `<span class="leaf l${i}" style="left:${x}%;animation-duration:${dur}s;animation-delay:${delay}s">${ch}</span>`).join('');
+  if (h.id === 'fall') deco.innerHTML = drift('leaf', [['🍁', 6, 22, 0], ['🍂', 18, 27, -9], ['🍁', 33, 31, -19], ['🍂', 52, 25, -4], ['🍁', 68, 29, -14], ['🍂', 84, 24, -21], ['🍁', 94, 33, -27]]);
+  // Winter: light snow. Spring: cherry-blossom petals. Summer: a slowly turning sun in the corner.
+  if (h.id === 'winter') deco.innerHTML = drift('leaf snow', [['❄', 4, 19, 0], ['❅', 13, 24, -8], ['❄', 24, 21, -15], ['❆', 37, 26, -3], ['❄', 49, 20, -11], ['❅', 61, 25, -18], ['❄', 72, 22, -6], ['❆', 83, 27, -14], ['❄', 93, 23, -21]]);
+  if (h.id === 'spring') deco.innerHTML = drift('leaf petal', [['🌸', 7, 24, 0], ['🌸', 21, 29, -10], ['💮', 36, 26, -18], ['🌸', 55, 31, -5], ['🌸', 70, 27, -15], ['💮', 88, 30, -22]]);
+  if (h.id === 'summer') deco.innerHTML = `<div class="sun">${SUN}</div>`;
+  // Birthday: balloons floating up, a banner, and a burst of confetti once a day.
+  if (h.id === 'birthday') {
+    deco.innerHTML = drift('balloon', [['🎈', 5, 26, 0], ['🎈', 22, 31, -12], ['🎈', 47, 28, -6], ['🎈', 71, 33, -19], ['🎈', 90, 29, -9]]);
+    const t = new Date(), today = D.iso(t);
+    let seen = '';
+    try { seen = localStorage.getItem('l1s:bday-burst') || ''; } catch {}
+    if (seen !== today) { setTimeout(() => celebrate(), 700); try { localStorage.setItem('l1s:bday-burst', today); } catch {} }
+  }
   document.body.appendChild(deco);
 }
 let fabSmiley = '';
@@ -3877,6 +3905,10 @@ function burst(x, y, { count = 9, spread = 70, size = 18 } = {}) {
   const glyphs = hol === 'halloween'
     ? [['🎃', ''], ['👻', ''], ['🦇', ''], ['🍬', ''], ['★', '#ff922b'], ['✦', '#9775fa']]
     : hol === 'fall' ? [['🍁', ''], ['🍂', ''], ['🍃', ''], ['★', '#f59f00'], ['♥', '#c2410c'], ['✦', '#e8590c']]
+    : hol === 'winter' ? [['❄', '#74c0fc'], ['❅', '#a5d8ff'], ['☃️', ''], ['✦', '#ffd43b'], ['★', '#fcc419'], ['❄', '#4dabf7']]
+    : hol === 'spring' ? [['🌸', ''], ['🌷', ''], ['🦋', ''], ['🌱', ''], ['♥', '#f06595'], ['✦', '#94d82d']]
+    : hol === 'summer' ? [['☀️', ''], ['🌊', ''], ['🍉', ''], ['🍦', ''], ['★', '#fab005'], ['♥', '#ff8787']]
+    : hol === 'birthday' ? [['🎉', ''], ['🎈', ''], ['🎂', ''], ['🎁', ''], ['✨', ''], ['♥', '#e64980']]
     : [['♥', '#ff4d8d'], ['♥', '#ff8fb8'], ['❤', '#f03e3e'], ['★', '#fcc419'], ['✦', '#ffd43b'], ['★', '#ffa94d']];
   for (let i = 0; i < count; i++) {
     const [ch, color] = glyphs[Math.floor(Math.random() * glyphs.length)];
