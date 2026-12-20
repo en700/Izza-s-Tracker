@@ -120,10 +120,10 @@ A password-protected timetable and school-year tracker for the dental hygiene pr
   Enter continues the list, Enter on an empty item ends it. A small *List / Indent / Outdent* bar does the same on phones.
 - **Seasonal themes** (same Settings switch as the holiday themes), each with its own colours in light and dark mode, logo, buttons
   and click bursts:
-  - **Winter** (Dec 21 – Mar 19): icy blue, light snow falling, a bobble hat on the tooth; 🎄 on Dec 24–25, 🎆 on Dec 31 and Jan 1, 💝 on Feb 14.
+  - **Winter** (Dec 20 – Mar 19): icy blue, light snow falling, a bobble hat on the tooth; 🎄 on Dec 24–25, 🎆 on Dec 31 and Jan 1, 💝 on Feb 14.
   - **Spring** (Mar 20 – Jun 20): fresh green and blossom pink, cherry-blossom petals drifting down.
   - **Summer** (Jun 21 – Sep 21): sea teal and sunshine, a slowly turning sun behind the corner of the page; 🍁 on Canada Day.
-  - **Fall** (Sep 22 – Dec 20, apart from Halloween): rust, amber and cranberry on warm parchment, a few leaves drifting down.
+  - **Fall** (Sep 22 – Dec 19, apart from Halloween): rust, amber and cranberry on warm parchment, a few leaves drifting down.
   - **Birthday** (Jan 5 – 9, takes over from winter): party pink and purple, a party hat, balloons floating up, a "Happy birthday,
     Pookie!" banner and a burst of confetti the first time the site opens each day.
 - **Event themes** take over from the season for their days only, then the season comes back. Each has its own colours (light and

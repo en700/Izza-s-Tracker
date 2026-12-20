@@ -742,10 +742,10 @@ const HOLIDAYS = [
     range: (y) => { const o1 = new Date(y, 9, 1); const mon = D.add(o1, ((8 - o1.getDay()) % 7) + 7); return [D.iso(D.add(mon, -2)), D.iso(mon)]; } },
   { id: 'remembrance', name: 'Remembrance Day', icon: '🌺', ev: true, from: '11-11', to: '11-11', calm: true },
   { id: 'halloween', name: 'Halloween', icon: '🎃', from: '10-25', to: '11-01', day: '10-31' },
-  { id: 'winter', name: 'Winter', icon: '❄️', from: '12-21', to: '03-19', marks: { '12-24': '🎄', '12-25': '🎄', '12-31': '🎆', '01-01': '🎆', '02-14': '💝' } },
+  { id: 'winter', name: 'Winter', icon: '❄️', from: '12-20', to: '03-19', marks: { '12-24': '🎄', '12-25': '🎄', '12-31': '🎆', '01-01': '🎆', '02-14': '💝' } },
   { id: 'spring', name: 'Spring', icon: '🌷', from: '03-20', to: '06-20' },
   { id: 'summer', name: 'Summer', icon: '☀️', from: '06-21', to: '09-21', marks: { '07-01': '🍁' } },
-  { id: 'fall', name: 'Fall', icon: '🍁', from: '09-22', to: '12-20' },
+  { id: 'fall', name: 'Fall', icon: '🍁', from: '09-22', to: '12-19' },
 ];
 function holidayOn(h, iso) {
   if (h.test) return h.test(iso);
